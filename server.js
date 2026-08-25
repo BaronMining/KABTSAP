@@ -398,7 +398,7 @@ app.get("/api/admin/stats", auth, async (req, res) => {
   });
 });
 
-app.get("*", (req, res, next) => {
+app.get("/{*splat}", (req, res, next) => {
   if (req.path.startsWith("/api/")) return next();
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
