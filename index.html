@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabtsap — Connect. Chat. Share.</title>
+<link rel="icon" href="/assets/kabtsap-mark.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="toast"></div>
+
+<section id="authView" class="auth-view">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div><strong>Kab<span>tsap</span></strong><small>Connect. Chat. Share.</small></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="active" data-auth="login">Login</button>
+      <button data-auth="register">Create account</button>
+    </div>
+    <form id="authForm">
+      <div id="registerFields" class="hidden">
+        <input id="name" placeholder="Full name" maxlength="80">
+        <input id="username" placeholder="Username" maxlength="40">
+      </div>
+      <input id="login" placeholder="Username or email" required>
+      <input id="email" class="hidden" placeholder="Email address" type="email">
+      <input id="password" placeholder="Password (6+ characters)" type="password" required>
+      <button class="primary" type="submit"><span id="authSubmit">Enter Kabtsap</span></button>
+    </form>
+    <p class="security-note">🔒 Your account is protected by secure password hashing and token authentication.</p>
+  </div>
+</section>
+
+<section id="appView" class="app-view hidden">
+  <aside class="sidebar">
+    <header class="side-head">
+      <div class="brand compact"><div class="brand-mark">K</div><strong>Kab<span>tsap</span></strong></div>
+      <div class="head-actions">
+        <button id="statusBtn" title="Status">◉</button>
+        <button id="newGroupBtn" title="New group">＋</button>
+        <button id="logoutBtn" title="Logout">↪</button>
+      </div>
+    </header>
+    <div class="search-row"><input id="search" placeholder="Search people or chats…"></div>
+    <div id="searchResults" class="search-results hidden"></div>
+    <div class="nav-tabs">
+      <button class="active" data-panel="chats">Chats</button>
+      <button data-panel="status">Status</button>
+      <button data-panel="calls">Calls</button>
+      <button data-panel="contacts">Contacts</button>
+    </div>
+    <div id="conversationList" class="conversation-list"></div>
+    <div class="profile-mini" id="profileMini"></div>
+  </aside>
+
+  <main class="chat-area">
+    <div id="emptyChat" class="empty-chat">
+      <div class="hero-logo">K</div>
+      <h1>Welcome to Kabtsap</h1>
+      <p>Connect. Chat. Share. Every moment.</p>
+      <span>Select a conversation to start messaging.</span>
+    </div>
+
+    <div id="chatPanel" class="chat-panel hidden">
+      <header class="chat-head">
+        <div id="chatAvatar" class="avatar">K</div>
+        <div><h2 id="chatTitle">Chat</h2><p id="chatSubtitle">offline</p></div>
+        <div class="chat-actions">
+          <button id="voiceBtn" title="Voice call">☎</button>
+          <button id="videoBtn" title="Video call">▣</button>
+        </div>
+      </header>
+      <div id="messages" class="messages"></div>
+      <div id="typing" class="typing"></div>
+      <form id="composer" class="composer">
+        <button type="button" id="emojiBtn">☺</button>
+        <input id="messageInput" autocomplete="off" placeholder="Type a message…">
+        <button class="send" type="submit">➤</button>
+      </form>
+    </div>
+  </main>
+</section>
+
+<div id="modal" class="modal hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
