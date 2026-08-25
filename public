@@ -1,6 +1,5 @@
-public/
-├── index.html
-├── app.js
-├── style.css
-└── assets/
-    └── kabtsap-mark.svg
+├── index.html      
+    ├── app.js
+    ├── style.css
+    └── assets/
+        └── kabtsap-mark.svg
