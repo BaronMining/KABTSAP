@@ -1,0 +1,21 @@
+/* ============================================================
+   2) CONVERSATION LIST PATCH
+   In GET /api/conversations, add these fields to SELECT:
+   ============================================================ */
+
+/*
+SELECT c.id,c.kind,c.title,c.created_at,
+       c.channel,c.external_phone,c.external_wa_id,c.external_name,
+       ...
+       (SELECT row_to_json(m) FROM (
+         SELECT id,body,sender_id,created_at,message_type,external_status
+         FROM messages
+         WHERE conversation_id=c.id
+         ORDER BY created_at DESC LIMIT 1
+       ) m) AS last_message
+*/
+
+/* IMPORTANT:
+   The existing GROUP BY c.id is still valid in PostgreSQL because
+   the other c.* columns are functionally dependent on the PK.
+*/
