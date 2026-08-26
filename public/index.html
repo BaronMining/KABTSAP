@@ -14,10 +14,12 @@
 
   <div id="app">
 
-    <!-- SIDEBAR -->
+    <!-- ================= SIDEBAR ================= -->
+
     <aside class="sidebar">
 
       <div class="brand">
+
         <div class="logo">
           K
         </div>
@@ -26,26 +28,45 @@
           <h2>Kabtsap</h2>
           <span>Connect freely</span>
         </div>
+
       </div>
 
+
       <div class="search-box">
+
         <input
           id="searchInput"
           type="text"
           placeholder="Search chats..."
         >
+
       </div>
+
 
       <div class="sidebar-title">
         Chats
       </div>
 
-      <div id="chatList" class="chat-list">
+
+      <div
+        id="chatList"
+        class="chat-list"
+      >
 
         <div class="empty-chat">
-          <div class="empty-icon">💬</div>
-          <p>No conversations yet</p>
-          <small>Start chatting when you're ready.</small>
+
+          <div class="empty-icon">
+            💬
+          </div>
+
+          <p>
+            No conversations yet
+          </p>
+
+          <small>
+            Start chatting when you're ready.
+          </small>
+
         </div>
 
       </div>
@@ -53,16 +74,26 @@
     </aside>
 
 
-    <!-- MAIN AREA -->
+    <!-- ================= MAIN ================= -->
+
     <main class="main">
 
       <!-- TOP BAR -->
+
       <header class="topbar">
 
         <div class="mobile-brand">
-          <div class="logo small-logo">K</div>
-          <strong>Kabtsap</strong>
+
+          <div class="logo small-logo">
+            K
+          </div>
+
+          <strong>
+            Kabtsap
+          </strong>
+
         </div>
+
 
         <div class="account">
 
@@ -83,7 +114,8 @@
       </header>
 
 
-      <!-- WELCOME -->
+      <!-- ================= WELCOME ================= -->
+
       <section
         id="welcomeScreen"
         class="welcome"
@@ -111,7 +143,8 @@
       </section>
 
 
-      <!-- AUTH -->
+      <!-- ================= AUTH ================= -->
+
       <section
         id="authScreen"
         class="auth"
@@ -124,23 +157,43 @@
             K
           </div>
 
+
           <h2 id="authTitle">
-            Sign in to Kabtsap
+            Create your Kabtsap account
           </h2>
 
+
           <p id="authDescription">
-            Sign in to start chatting.
+            Join Kabtsap and start chatting.
           </p>
 
 
           <form id="authForm">
 
+            <!-- NAME -->
+
             <input
               id="nameInput"
               type="text"
-              placeholder="Your name"
-              style="display:none;"
+              placeholder="Your full name"
+              minlength="2"
+              required
             >
+
+
+            <!-- USERNAME -->
+
+            <input
+              id="usernameInput"
+              type="text"
+              placeholder="Choose a username"
+              minlength="3"
+              maxlength="30"
+              required
+            >
+
+
+            <!-- EMAIL -->
 
             <input
               id="emailInput"
@@ -149,33 +202,59 @@
               required
             >
 
+
+            <!-- PASSWORD -->
+
             <input
               id="passwordInput"
               type="password"
-              placeholder="Password"
+              placeholder="Password (6+ characters)"
+              minlength="6"
               required
             >
 
+
+            <!-- SUBMIT -->
+
             <button
+              id="authSubmit"
               class="primary-btn full"
               type="submit"
             >
-              Continue
+              Create Account
             </button>
 
           </form>
 
 
+          <!-- SWITCH LOGIN -->
+
           <button
             id="switchAuth"
             class="switch-btn"
+            type="button"
           >
-            Create an account
+            Already have an account? Sign in
           </button>
+
+
+          <!-- ERROR -->
 
           <div
             id="authError"
             class="error"
+          ></div>
+
+
+          <!-- SUCCESS -->
+
+          <div
+            id="authSuccess"
+            style="
+              color:#9cff68;
+              margin-top:10px;
+              display:none;
+            "
           ></div>
 
         </div>
@@ -183,12 +262,15 @@
       </section>
 
 
-      <!-- CHAT -->
+      <!-- ================= CHAT ================= -->
+
       <section
         id="chatScreen"
         class="chat-screen"
         style="display:none;"
       >
+
+        <!-- CHAT HEADER -->
 
         <div class="chat-header">
 
@@ -211,6 +293,8 @@
         </div>
 
 
+        <!-- MESSAGES -->
+
         <div
           id="messages"
           class="messages"
@@ -223,6 +307,8 @@
         </div>
 
 
+        <!-- MESSAGE INPUT -->
+
         <form
           id="messageForm"
           class="message-form"
@@ -234,6 +320,7 @@
             placeholder="Type a message..."
             autocomplete="off"
           >
+
 
           <button
             type="submit"
@@ -251,7 +338,12 @@
   </div>
 
 
+  <!-- SOCKET.IO -->
+
   <script src="/socket.io/socket.io.js"></script>
+
+  <!-- KABTSAP APP -->
+
   <script src="/app.js"></script>
 
 </body>
