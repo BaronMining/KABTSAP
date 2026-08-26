@@ -1,63 +1,109 @@
-let token = localStorage.getItem("kabtsap_token");
+/* =========================================================
+   KABTSAP APPLICATION
+========================================================= */
+
+
+let token =
+  localStorage.getItem("kabtsap_token");
+
 
 let currentUser = null;
+
 let currentChat = null;
-let registerMode = false;
+
+let registerMode = true;
 
 
-/* =========================
-   HELPERS
-========================= */
+/* =========================================================
+   HELPER
+========================================================= */
 
 function $(id) {
+
   return document.getElementById(id);
+
 }
 
 
+/* =========================================================
+   SHOW / HIDE
+========================================================= */
+
 function show(id) {
-  $(id).style.display = "";
+
+  const element = $(id);
+
+  if (element) {
+
+    element.style.display = "";
+
+  }
+
 }
 
 
 function hide(id) {
-  $(id).style.display = "none";
+
+  const element = $(id);
+
+  if (element) {
+
+    element.style.display = "none";
+
+  }
+
 }
 
 
-/* =========================
-   API
-========================= */
+/* =========================================================
+   API REQUEST
+========================================================= */
 
 async function api(url, options = {}) {
 
-  options.headers = {
-    ...(options.headers || {})
+  const requestOptions = {
+    ...options,
+
+    headers: {
+      ...(options.headers || {})
+    }
+
   };
+
+
+  /* Authentication */
 
   if (token) {
 
-    options.headers.Authorization =
+    requestOptions.headers.Authorization =
       `Bearer ${token}`;
 
   }
 
 
+  /* JSON */
+
   if (
-    options.body &&
-    typeof options.body !== "string"
+    requestOptions.body &&
+    typeof requestOptions.body !== "string"
   ) {
 
-    options.headers["Content-Type"] =
+    requestOptions.headers["Content-Type"] =
       "application/json";
 
-    options.body =
-      JSON.stringify(options.body);
+    requestOptions.body =
+      JSON.stringify(
+        requestOptions.body
+      );
 
   }
 
 
   const response =
-    await fetch(url, options);
+    await fetch(
+      url,
+      requestOptions
+    );
 
 
   let data = {};
@@ -67,7 +113,11 @@ async function api(url, options = {}) {
     data =
       await response.json();
 
-  } catch {
+  }
+
+  catch {
+
+    data = {};
 
   }
 
@@ -76,37 +126,49 @@ async function api(url, options = {}) {
 
     throw new Error(
       data.error ||
-      "Something went wrong"
+      data.message ||
+      `Request failed (${response.status})`
     );
 
   }
 
 
   return data;
+
 }
 
 
-/* =========================
-   START
-========================= */
+/* =========================================================
+   GET STARTED
+========================================================= */
 
-$("startBtn").onclick = () => {
+$("startBtn").addEventListener(
+  "click",
+  function() {
 
-  hide("welcomeScreen");
+    hide("welcomeScreen");
 
-  show("authScreen");
+    show("authScreen");
 
-};
+    setRegisterMode(true);
+
+  }
+);
 
 
-/* =========================
-   SWITCH LOGIN / REGISTER
-========================= */
+/* =========================================================
+   AUTH MODE
+========================================================= */
 
-$("switchAuth").onclick = () => {
+function setRegisterMode(register) {
 
-  registerMode =
-    !registerMode;
+  registerMode = register;
+
+
+  $("authError").textContent = "";
+
+  $("authSuccess").style.display =
+    "none";
 
 
   if (registerMode) {
@@ -114,39 +176,96 @@ $("switchAuth").onclick = () => {
     $("authTitle").textContent =
       "Create your Kabtsap account";
 
+
     $("authDescription").textContent =
       "Join Kabtsap and start chatting.";
+
 
     $("nameInput").style.display =
       "block";
 
-    $("switchAuth").textContent =
-      "Already have an account?";
 
-  } else {
+    $("usernameInput").style.display =
+      "block";
+
+
+    $("nameInput").required =
+      true;
+
+
+    $("usernameInput").required =
+      true;
+
+
+    $("authSubmit").textContent =
+      "Create Account";
+
+
+    $("switchAuth").textContent =
+      "Already have an account? Sign in";
+
+  }
+
+  else {
 
     $("authTitle").textContent =
       "Sign in to Kabtsap";
 
+
     $("authDescription").textContent =
-      "Sign in to start chatting.";
+      "Welcome back. Sign in to continue.";
+
 
     $("nameInput").style.display =
       "none";
 
+
+    $("usernameInput").style.display =
+      "none";
+
+
+    $("nameInput").required =
+      false;
+
+
+    $("usernameInput").required =
+      false;
+
+
+    $("authSubmit").textContent =
+      "Sign In";
+
+
     $("switchAuth").textContent =
-      "Create an account";
+      "Don't have an account? Create one";
 
   }
 
-};
+}
 
 
-/* =========================
-   LOGIN / REGISTER
-========================= */
+/* =========================================================
+   SWITCH LOGIN / REGISTER
+========================================================= */
 
-$("authForm").onsubmit =
+$("switchAuth").addEventListener(
+  "click",
+  function() {
+
+    setRegisterMode(
+      !registerMode
+    );
+
+  }
+);
+
+
+/* =========================================================
+   REGISTRATION / LOGIN
+========================================================= */
+
+$("authForm").addEventListener(
+  "submit",
   async function(event) {
 
     event.preventDefault();
@@ -156,57 +275,183 @@ $("authForm").onsubmit =
       "";
 
 
-    const email =
-      $("emailInput").value.trim();
+    $("authSuccess").style.display =
+      "none";
 
-    const password =
-      $("passwordInput").value;
+
+    /* -----------------------------
+       VALUES
+    ----------------------------- */
 
     const name =
       $("nameInput").value.trim();
 
 
+    const username =
+      $("usernameInput").value
+        .trim()
+        .toLowerCase();
+
+
+    const email =
+      $("emailInput").value
+        .trim()
+        .toLowerCase();
+
+
+    const password =
+      $("passwordInput").value;
+
+
+    /* -----------------------------
+       VALIDATION
+    ----------------------------- */
+
+    if (registerMode) {
+
+      if (name.length < 2) {
+
+        $("authError").textContent =
+          "Please enter your full name.";
+
+        return;
+
+      }
+
+
+      if (username.length < 3) {
+
+        $("authError").textContent =
+          "Username must be at least 3 characters.";
+
+        return;
+
+      }
+
+
+      if (!/^[a-zA-Z0-9_.]+$/.test(username)) {
+
+        $("authError").textContent =
+          "Username can only contain letters, numbers, underscores and dots.";
+
+        return;
+
+      }
+
+    }
+
+
+    if (!email.includes("@")) {
+
+      $("authError").textContent =
+        "Please enter a valid email address.";
+
+      return;
+
+    }
+
+
+    if (password.length < 6) {
+
+      $("authError").textContent =
+        "Password must contain at least 6 characters.";
+
+      return;
+
+    }
+
+
+    /* -----------------------------
+       BUTTON
+    ----------------------------- */
+
+    const submitButton =
+      $("authSubmit");
+
+
+    submitButton.disabled =
+      true;
+
+
+    submitButton.textContent =
+      registerMode
+        ? "Creating Account..."
+        : "Signing In...";
+
+
     try {
 
-      let endpoint;
+      /* ---------------------------
+         ENDPOINT
+      --------------------------- */
+
+      const endpoint =
+        registerMode
+          ? "/api/auth/register"
+          : "/api/auth/login";
+
+
+      /* ---------------------------
+         REQUEST BODY
+      --------------------------- */
+
+      let body;
 
 
       if (registerMode) {
 
-        endpoint =
-          "/api/auth/register";
+        body = {
 
-      } else {
+          name: name,
 
-        endpoint =
-          "/api/auth/login";
+          username: username,
+
+          email: email,
+
+          password: password
+
+        };
+
+      }
+
+      else {
+
+        body = {
+
+          email: email,
+
+          password: password
+
+        };
 
       }
 
 
-      const body = {
-
-        email,
-        password
-
-      };
-
-
-      if (registerMode) {
-
-        body.name = name;
-
-      }
-
+      /* ---------------------------
+         SEND
+      --------------------------- */
 
       const result =
         await api(
           endpoint,
           {
             method: "POST",
-            body
+            body: body
           }
         );
+
+
+      /* ---------------------------
+         TOKEN
+      --------------------------- */
+
+      if (!result.token) {
+
+        throw new Error(
+          "Server did not return a login token."
+        );
+
+      }
 
 
       token =
@@ -219,26 +464,80 @@ $("authForm").onsubmit =
       );
 
 
+      /* ---------------------------
+         USER
+      --------------------------- */
+
       currentUser =
-        result.user;
+        result.user ||
+        null;
 
 
-      openApplication();
+      /* ---------------------------
+         SUCCESS
+      --------------------------- */
+
+      $("authSuccess").textContent =
+        registerMode
+          ? "Account created successfully!"
+          : "Signed in successfully!";
 
 
-    } catch (error) {
+      $("authSuccess").style.display =
+        "block";
 
-      $("authError").textContent =
-        error.message;
+
+      /* ---------------------------
+         OPEN APP
+      --------------------------- */
+
+      setTimeout(
+        function() {
+
+          openApplication();
+
+        },
+        400
+      );
+
 
     }
 
-  };
+    catch (error) {
+
+      console.error(
+        "Authentication error:",
+        error
+      );
 
 
-/* =========================
+      $("authError").textContent =
+        error.message ||
+        "Unable to complete the request.";
+
+    }
+
+
+    finally {
+
+      submitButton.disabled =
+        false;
+
+
+      submitButton.textContent =
+        registerMode
+          ? "Create Account"
+          : "Sign In";
+
+    }
+
+  }
+);
+
+
+/* =========================================================
    OPEN APPLICATION
-========================= */
+========================================================= */
 
 function openApplication() {
 
@@ -249,9 +548,25 @@ function openApplication() {
   show("chatScreen");
 
 
-  $("accountName").textContent =
-    currentUser.name ||
-    currentUser.email;
+  if (currentUser) {
+
+    $("accountName").textContent =
+      currentUser.username
+        ? `@${currentUser.username}`
+        : (
+          currentUser.name ||
+          currentUser.email ||
+          "User"
+        );
+
+  }
+
+  else {
+
+    $("accountName").textContent =
+      "User";
+
+  }
 
 
   $("logoutBtn").style.display =
@@ -263,24 +578,35 @@ function openApplication() {
 }
 
 
-/* =========================
+/* =========================================================
    LOGOUT
-========================= */
+========================================================= */
 
-$("logoutBtn").onclick = () => {
+$("logoutBtn").addEventListener(
+  "click",
+  function() {
 
-  localStorage.removeItem(
-    "kabtsap_token"
-  );
-
-  location.reload();
-
-};
+    localStorage.removeItem(
+      "kabtsap_token"
+    );
 
 
-/* =========================
-   LOAD USER
-========================= */
+    token = null;
+
+    currentUser = null;
+
+    currentChat = null;
+
+
+    location.reload();
+
+  }
+);
+
+
+/* =========================================================
+   CHECK EXISTING LOGIN
+========================================================= */
 
 async function loadUser() {
 
@@ -294,7 +620,9 @@ async function loadUser() {
   try {
 
     const result =
-      await api("/api/me");
+      await api(
+        "/api/me"
+      );
 
 
     currentUser =
@@ -303,12 +631,20 @@ async function loadUser() {
 
     openApplication();
 
+  }
 
-  } catch {
+  catch (error) {
+
+    console.log(
+      "Session expired:",
+      error
+    );
+
 
     localStorage.removeItem(
       "kabtsap_token"
     );
+
 
     token = null;
 
@@ -317,20 +653,22 @@ async function loadUser() {
 }
 
 
-/* =========================
+/* =========================================================
    LOAD CHATS
-========================= */
+========================================================= */
 
 async function loadChats() {
+
+  const list =
+    $("chatList");
+
 
   try {
 
     const result =
-      await api("/api/chats");
-
-
-    const list =
-      $("chatList");
+      await api(
+        "/api/chats"
+      );
 
 
     list.innerHTML =
@@ -350,7 +688,9 @@ async function loadChats() {
             💬
           </div>
 
-          <p>No conversations yet</p>
+          <p>
+            No conversations yet
+          </p>
 
           <small>
             Your conversations will appear here.
@@ -366,60 +706,120 @@ async function loadChats() {
 
 
     result.chats.forEach(
-      chat => {
+      function(chat) {
 
-        const button =
-          document.createElement(
-            "button"
-          );
-
-
-        button.style.cssText = `
-
-          width:100%;
-          padding:15px;
-          border:0;
-          border-bottom:1px solid #19352b;
-          background:transparent;
-          color:white;
-          text-align:left;
-
-        `;
-
-
-        button.textContent =
-          chat.name ||
-          chat.email ||
-          "Chat";
-
-
-        button.onclick =
-          () => openChat(chat);
-
-
-        list.appendChild(
-          button
+        createChatItem(
+          chat
         );
 
       }
     );
 
+  }
 
-  } catch (error) {
+  catch (error) {
 
-    console.log(
-      "Could not load chats:",
+    console.error(
+      "Chat loading error:",
       error
     );
+
+
+    list.innerHTML = `
+
+      <div class="empty-chat">
+
+        <div class="empty-icon">
+          ⚠️
+        </div>
+
+        <p>
+          Unable to load chats
+        </p>
+
+        <small>
+          ${escapeHtml(error.message)}
+        </small>
+
+      </div>
+
+    `;
 
   }
 
 }
 
 
-/* =========================
+/* =========================================================
+   CREATE CHAT ITEM
+========================================================= */
+
+function createChatItem(chat) {
+
+  const button =
+    document.createElement(
+      "button"
+    );
+
+
+  button.className =
+    "chat-item";
+
+
+  button.style.cssText = `
+
+    width:100%;
+
+    padding:15px 18px;
+
+    border:0;
+
+    border-bottom:1px solid #19352b;
+
+    background:transparent;
+
+    color:white;
+
+    text-align:left;
+
+    cursor:pointer;
+
+  `;
+
+
+  const name =
+    chat.name ||
+    chat.username ||
+    chat.email ||
+    "User";
+
+
+  button.textContent =
+    name;
+
+
+  button.addEventListener(
+    "click",
+    function() {
+
+      openChat(
+        chat
+      );
+
+    }
+  );
+
+
+  $("chatList").appendChild(
+    button
+  );
+
+}
+
+
+/* =========================================================
    OPEN CHAT
-========================= */
+========================================================= */
 
 async function openChat(chat) {
 
@@ -429,16 +829,26 @@ async function openChat(chat) {
 
   $("chatTitle").textContent =
     chat.name ||
+    chat.username ||
     chat.email ||
     "Chat";
 
 
   $("chatStatus").textContent =
-    "Conversation";
+    chat.username
+      ? `@${chat.username}`
+      : "Conversation";
 
 
-  $("messages").innerHTML =
-    "";
+  $("messages").innerHTML = `
+
+    <div class="empty-messages">
+
+      Loading messages...
+
+    </div>
+
+  `;
 
 
   try {
@@ -447,6 +857,10 @@ async function openChat(chat) {
       await api(
         `/api/chats/${chat.id}/messages`
       );
+
+
+    $("messages").innerHTML =
+      "";
 
 
     if (
@@ -471,7 +885,7 @@ async function openChat(chat) {
 
 
     result.messages.forEach(
-      message => {
+      function(message) {
 
         displayMessage(
           message
@@ -481,13 +895,25 @@ async function openChat(chat) {
     );
 
 
-  } catch (error) {
+  }
+
+  catch (error) {
+
+    console.error(
+      "Messages error:",
+      error
+    );
+
 
     $("messages").innerHTML = `
 
       <div class="empty-messages">
 
         Unable to load messages.
+
+        <br>
+
+        ${escapeHtml(error.message)}
 
       </div>
 
@@ -498,9 +924,9 @@ async function openChat(chat) {
 }
 
 
-/* =========================
+/* =========================================================
    DISPLAY MESSAGE
-========================= */
+========================================================= */
 
 function displayMessage(message) {
 
@@ -510,14 +936,27 @@ function displayMessage(message) {
     );
 
 
-  const mine =
+  const senderId =
+    message.sender_id ||
+    message.senderId;
+
+
+  const myId =
     currentUser &&
-    message.sender_id ===
-    currentUser.id;
+    (
+      currentUser.id ||
+      currentUser.user_id
+    );
+
+
+  const mine =
+    String(senderId) ===
+    String(myId);
 
 
   element.textContent =
-    message.content;
+    message.content ||
+    "";
 
 
   element.style.cssText = `
@@ -554,11 +993,12 @@ function displayMessage(message) {
 }
 
 
-/* =========================
+/* =========================================================
    SEND MESSAGE
-========================= */
+========================================================= */
 
-$("messageForm").onsubmit =
+$("messageForm").addEventListener(
+  "submit",
   async function(event) {
 
     event.preventDefault();
@@ -599,23 +1039,33 @@ $("messageForm").onsubmit =
             method: "POST",
 
             body: {
-              content
+
+              content: content
+
             }
 
           }
         );
 
 
-      displayMessage(
-        result.message
-      );
+      if (result.message) {
+
+        displayMessage(
+          result.message
+        );
+
+      }
 
 
       input.value =
         "";
 
 
-    } catch (error) {
+      input.focus();
+
+    }
+
+    catch (error) {
 
       alert(
         error.message
@@ -623,42 +1073,66 @@ $("messageForm").onsubmit =
 
     }
 
-  };
+  }
+);
 
 
-/* =========================
-   SEARCH
-========================= */
+/* =========================================================
+   SEARCH CHATS
+========================================================= */
 
 $("searchInput").addEventListener(
   "input",
   function() {
 
     const search =
-      this.value.toLowerCase();
+      this.value
+        .trim()
+        .toLowerCase();
 
 
     document
       .querySelectorAll(
-        "#chatList button"
+        "#chatList .chat-item"
       )
-      .forEach(button => {
+      .forEach(
+        function(button) {
 
-        button.style.display =
-          button.textContent
-            .toLowerCase()
-            .includes(search)
-            ? ""
-            : "none";
+          const text =
+            button.textContent
+              .toLowerCase();
 
-      });
+
+          button.style.display =
+            text.includes(search)
+              ? ""
+              : "none";
+
+        }
+      );
 
   }
 );
 
 
-/* =========================
-   INITIALIZE
-========================= */
+/* =========================================================
+   HTML ESCAPE
+========================================================= */
+
+function escapeHtml(value) {
+
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
 
 loadUser();
