@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Kabtsap</title>
+
+  <link rel="icon" href="/kabtsap-mark.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+  <div id="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="logo">
+          K
+        </div>
+
+        <div>
+          <h2>Kabtsap</h2>
+          <span>Connect freely</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search chats..."
+        >
+      </div>
+
+      <div class="sidebar-title">
+        Chats
+      </div>
+
+      <div id="chatList" class="chat-list">
+
+        <div class="empty-chat">
+          <div class="empty-icon">💬</div>
+          <p>No conversations yet</p>
+          <small>Start chatting when you're ready.</small>
+        </div>
+
+      </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <main class="main">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+
+        <div class="mobile-brand">
+          <div class="logo small-logo">K</div>
+          <strong>Kabtsap</strong>
+        </div>
+
+        <div class="account">
+
+          <span id="accountName">
+            Guest
+          </span>
+
+          <button
+            id="logoutBtn"
+            class="logout"
+            style="display:none;"
+          >
+            Logout
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- WELCOME -->
+      <section
+        id="welcomeScreen"
+        class="welcome"
+      >
+
+        <div class="big-logo">
+          K
+        </div>
+
+        <h1>
+          Welcome to Kabtsap
+        </h1>
+
+        <p>
+          Simple, fast and modern communication.
+        </p>
+
+        <button
+          id="startBtn"
+          class="primary-btn"
+        >
+          Get Started
+        </button>
+
+      </section>
+
+
+      <!-- AUTH -->
+      <section
+        id="authScreen"
+        class="auth"
+        style="display:none;"
+      >
+
+        <div class="auth-card">
+
+          <div class="big-logo small">
+            K
+          </div>
+
+          <h2 id="authTitle">
+            Sign in to Kabtsap
+          </h2>
+
+          <p id="authDescription">
+            Sign in to start chatting.
+          </p>
+
+
+          <form id="authForm">
+
+            <input
+              id="nameInput"
+              type="text"
+              placeholder="Your name"
+              style="display:none;"
+            >
+
+            <input
+              id="emailInput"
+              type="email"
+              placeholder="Email address"
+              required
+            >
+
+            <input
+              id="passwordInput"
+              type="password"
+              placeholder="Password"
+              required
+            >
+
+            <button
+              class="primary-btn full"
+              type="submit"
+            >
+              Continue
+            </button>
+
+          </form>
+
+
+          <button
+            id="switchAuth"
+            class="switch-btn"
+          >
+            Create an account
+          </button>
+
+          <div
+            id="authError"
+            class="error"
+          ></div>
+
+        </div>
+
+      </section>
+
+
+      <!-- CHAT -->
+      <section
+        id="chatScreen"
+        class="chat-screen"
+        style="display:none;"
+      >
+
+        <div class="chat-header">
+
+          <div class="avatar">
+            K
+          </div>
+
+          <div>
+
+            <strong id="chatTitle">
+              Kabtsap
+            </strong>
+
+            <small id="chatStatus">
+              Select a conversation
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="messages"
+          class="messages"
+        >
+
+          <div class="empty-messages">
+            Select a chat to start messaging.
+          </div>
+
+        </div>
+
+
+        <form
+          id="messageForm"
+          class="message-form"
+        >
+
+          <input
+            id="messageInput"
+            type="text"
+            placeholder="Type a message..."
+            autocomplete="off"
+          >
+
+          <button
+            type="submit"
+            class="send-btn"
+          >
+            ➤
+          </button>
+
+        </form>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+
+</body>
+</html>
